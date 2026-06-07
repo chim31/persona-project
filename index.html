@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Persona — Ton actu, sur mesure.</title>
+<meta name="description" content="Persona te livre une newsletter d'actualités 100% personnalisée — tes sujets, ton horaire, ton style. Tout se passe par chat, zéro app à installer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@n8n/chat/dist/style.css" rel="stylesheet" />
+<style>
+:root{
+  /* ---- palette : crème · rose bonbon · marron (60/30/10) ---- */
+  --cream:#F8EFE8; --cream-2:#FCEFE9; --paper:#FFFFFF; --paper-warm:#FFFAF6;
+  --rose:#FF5C9C; --rose-deep:#E14B86; --rose-soft:#FCE3EC; --rose-wash:#FBEBF1;
+  --cocoa:#36251F; --cocoa-2:#6B554B; --mocha:#9A6F5C; --gold:#C98B6B;
+  --line:rgba(54,37,31,.11); --line-2:rgba(54,37,31,.06);
+  --shadow:0 34px 70px -30px rgba(160,70,95,.30); --shadow-sm:0 16px 36px -22px rgba(120,60,70,.26);
+  --ease:cubic-bezier(.22,1,.36,1); --ease-2:cubic-bezier(.32,.72,0,1);
+  --display:"Bricolage Grotesque",sans-serif; --body:"Hanken Grotesk",sans-serif; --mono:"JetBrains Mono",monospace;
+
+  /* ---- thème clair premium du widget @n8n/chat ---- */
+  --chat--color-primary:#FF5C9C; --chat--color-primary-shade-50:#E14B86; --chat--color-primary-shade-100:#cf3f78;
+  --chat--color-secondary:#9A6F5C; --chat--color-white:#ffffff; --chat--color-light:#ffffff;
+  --chat--color-light-shade-50:#FBEBF1; --chat--color-light-shade-100:#F6DCE7; --chat--color-medium:#E7D3C9;
+  --chat--color-dark:#36251F; --chat--color-disabled:#a9978d; --chat--color-typing:#6B554B;
+  --chat--border-radius:16px; --chat--transition-duration:.22s;
+  --chat--window--width:402px; --chat--window--height:626px;
+  --chat--header--background:linear-gradient(135deg,#FF5C9C,#E14B86); --chat--header--color:#fff;
+  --chat--heading--font-size:21px; --chat--subtitle--color:rgba(255,255,255,.85);
+  --chat--body--background:#FFF8F4;
+  --chat--message--bot--background:#FBEFE9; --chat--message--bot--color:#36251F;
+  --chat--message--user--background:#FF5C9C; --chat--message--user--color:#ffffff;
+  --chat--message--font-size:14.5px; --chat--message--border-radius:15px;
+  --chat--input--background:#ffffff; --chat--input--text-color:#36251F; --chat--input--border:1px solid rgba(54,37,31,.14);
+  --chat--input--placeholder--font-color:#a9978d;
+  --chat--toggle--background:linear-gradient(135deg,#FF5C9C,#E14B86); --chat--toggle--hover--background:#E14B86;
+  --chat--toggle--active--background:#cf3f78; --chat--toggle--color:#fff; --chat--toggle--size:62px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:var(--body);background:var(--cream);color:var(--cocoa-2);line-height:1.62;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;font-size:16.5px;}
+a{color:inherit;text-decoration:none;}
+::selection{background:var(--rose);color:#fff;}
+
+/* ---- atmosphère ---- */
+.bg{position:fixed;inset:0;z-index:-2;background:
+  radial-gradient(46% 40% at 82% 6%,rgba(255,92,156,.16),transparent 70%),
+  radial-gradient(40% 38% at 8% 22%,rgba(201,139,107,.13),transparent 72%),
+  radial-gradient(50% 45% at 60% 100%,rgba(255,92,156,.08),transparent 70%),
+  var(--cream);}
+.grain{position:fixed;inset:0;z-index:60;pointer-events:none;opacity:.05;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");}
+
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px;}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;font-family:var(--mono);font-size:10.5px;
+  letter-spacing:.22em;text-transform:uppercase;color:var(--mocha);background:var(--paper);
+  border:1px solid var(--line);padding:7px 15px;border-radius:999px;box-shadow:var(--shadow-sm);}
+.eyebrow .d{width:6px;height:6px;border-radius:50%;background:var(--rose);box-shadow:0 0 0 4px var(--rose-soft);}
+.in-rose{color:var(--rose-deep);}
+h1,h2,h3,h4{font-family:var(--display);color:var(--cocoa);line-height:1.05;letter-spacing:-.02em;font-weight:700;}
+
+/* ---- boutons (button-in-button) ---- */
+.btn{font-family:var(--body);font-weight:600;font-size:15px;cursor:pointer;border:none;border-radius:999px;
+  display:inline-flex;align-items:center;gap:13px;transition:transform .5s var(--ease),box-shadow .5s var(--ease),background .3s;}
+.btn:active{transform:scale(.985);}
+.btn .ic{width:33px;height:33px;border-radius:50%;display:grid;place-items:center;transition:transform .5s var(--ease);}
+.btn .ic svg{width:15px;height:15px;}
+.btn-primary{background:linear-gradient(135deg,#FF5C9C,#E14B86);color:#fff;padding:11px 13px 11px 23px;box-shadow:0 18px 36px -16px rgba(225,75,134,.7);}
+.btn-primary .ic{background:rgba(255,255,255,.22);}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 24px 46px -16px rgba(225,75,134,.8);}
+.btn-primary:hover .ic{transform:translate(3px,-1px) scale(1.07);}
+.btn-ghost{background:var(--paper);color:var(--cocoa);padding:11px 22px;border:1px solid var(--line);box-shadow:var(--shadow-sm);}
+.btn-ghost:hover{transform:translateY(-2px);background:var(--paper-warm);}
+
+/* ---- nav flottante ---- */
+nav{position:sticky;top:18px;z-index:40;padding:0 14px;}
+.navbar{margin:0 auto;width:min(1140px,100%);background:rgba(255,255,255,.72);backdrop-filter:blur(16px);
+  border:1px solid var(--line);border-radius:999px;box-shadow:0 16px 40px -22px rgba(140,60,80,.34);
+  padding:9px 9px 9px 22px;display:flex;align-items:center;justify-content:space-between;}
+.logo{display:flex;align-items:center;gap:11px;font-family:var(--display);font-weight:800;font-size:20px;color:var(--cocoa);letter-spacing:-.01em;}
+.logo .mark{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:18px;color:#fff;
+  background:linear-gradient(140deg,#FF5C9C,#E14B86);box-shadow:0 8px 18px -6px rgba(225,75,134,.7);}
+.navlinks{display:flex;gap:30px;align-items:center;}
+.navlinks a{font-size:14.5px;color:var(--cocoa-2);transition:color .3s;}
+.navlinks a:hover{color:var(--rose-deep);}
+@media(max-width:820px){.navlinks{display:none;}}
+
+/* ---- sections ---- */
+section{padding:108px 0;position:relative;}
+.head{max-width:660px;margin-bottom:54px;}
+.head h2{font-size:clamp(30px,4.6vw,50px);margin:18px 0 16px;}
+.head p{color:var(--cocoa-2);font-size:18px;}
+
+/* ---- double-bezel ---- */
+.bezel{background:rgba(54,37,31,.045);border:1px solid var(--line-2);padding:9px;border-radius:34px;}
+.bezel-core{background:var(--paper);border-radius:25px;box-shadow:inset 0 1px 1px rgba(255,255,255,.7),var(--shadow);}
+
+/* ---- HERO (editorial split) ---- */
+.hero{padding:72px 0 96px;}
+.hero-grid{display:grid;grid-template-columns:1.06fr .94fr;gap:60px;align-items:center;}
+@media(max-width:940px){.hero-grid{grid-template-columns:1fr;gap:48px;}}
+.hero h1{font-size:clamp(44px,6.4vw,76px);font-weight:800;margin:24px 0 22px;}
+.hero .sub{font-size:clamp(17px,2vw,20px);color:var(--cocoa-2);max-width:30ch;margin-bottom:34px;}
+.hero .cta{display:flex;gap:14px;flex-wrap:wrap;align-items:center;}
+.hero .trust{margin-top:30px;display:flex;gap:22px;flex-wrap:wrap;}
+.hero .trust span{display:flex;align-items:center;gap:9px;font-size:13.5px;color:var(--mocha);}
+.hero .trust svg{width:16px;height:16px;color:var(--rose);}
+
+/* mock (z-axis cascade) */
+.mock{position:relative;}
+.mail .bezel-core{overflow:hidden;transform:rotate(-1.4deg);transition:transform .7s var(--ease);}
+.mock:hover .mail .bezel-core{transform:rotate(-.6deg) translateY(-4px);}
+.mail-head{background:linear-gradient(135deg,#FF5C9C,#E14B86);padding:20px 22px;color:#fff;}
+.mail-head .t{font-family:var(--display);font-weight:700;font-size:18px;}
+.mail-head .d{font-size:12px;color:rgba(255,255,255,.85);margin-top:3px;}
+.mail-body{padding:8px 22px 18px;}
+.mail-item{padding:14px 0;border-bottom:1px solid var(--line-2);}
+.mail-item:last-child{border:none;}
+.mail-item .h{font-size:14px;font-weight:600;color:var(--cocoa);}
+.mail-item .s{font-size:12px;color:var(--mocha);margin-top:4px;}
+.chip{position:absolute;bottom:-26px;right:-10px;background:var(--paper);border:1px solid var(--line);
+  border-radius:18px;padding:13px 16px;display:flex;gap:11px;align-items:center;box-shadow:var(--shadow);transform:rotate(2.2deg);}
+.chip .av{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-size:17px;background:var(--rose-soft);}
+.chip .tx{font-size:12.5px;color:var(--cocoa-2);}.chip .tx b{color:var(--cocoa);}
+
+/* ---- barre valeurs ---- */
+.values{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;}
+.value{display:flex;align-items:center;gap:11px;background:var(--paper);border:1px solid var(--line);
+  border-radius:999px;padding:11px 20px;box-shadow:var(--shadow-sm);font-size:14px;color:var(--cocoa);}
+.value svg{width:17px;height:17px;color:var(--rose-deep);}
+
+/* ---- concept ---- */
+.concept .bezel{background:linear-gradient(135deg,var(--rose-soft),var(--cream-2));}
+.concept .bezel-core{background:linear-gradient(135deg,#fff,var(--paper-warm));padding:52px;position:relative;overflow:hidden;}
+.concept .bezel-core::after{content:"";position:absolute;right:-70px;top:-70px;width:260px;height:260px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,92,156,.22),transparent 70%);}
+.concept h2{font-size:clamp(28px,4vw,44px);font-weight:800;max-width:17ch;margin-top:16px;position:relative;}
+.concept p{color:var(--cocoa-2);font-size:18px;margin-top:18px;max-width:56ch;position:relative;}
+
+/* ---- étapes ---- */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+@media(max-width:820px){.steps{grid-template-columns:1fr;}}
+.step .bezel-core{padding:30px;height:100%;transition:transform .6s var(--ease);}
+.step:hover .bezel-core{transform:translateY(-7px);}
+.step .n{font-family:var(--mono);font-size:13px;color:var(--rose-deep);}
+.step h3{font-size:21px;margin:16px 0 9px;}
+.step p{color:var(--cocoa-2);font-size:15px;}
+
+/* ---- bento capacités ---- */
+.bento{display:grid;grid-template-columns:repeat(6,1fr);gap:18px;}
+.cap .bezel-core{padding:26px;height:100%;transition:transform .6s var(--ease),box-shadow .6s var(--ease);}
+.cap:hover .bezel-core{transform:translateY(-6px);}
+.b-wide{grid-column:span 4;}.b-reg{grid-column:span 2;}.b-full{grid-column:span 6;}
+@media(max-width:900px){.bento{grid-template-columns:1fr 1fr;}.b-wide,.b-reg,.b-full{grid-column:auto;}}
+@media(max-width:560px){.bento{grid-template-columns:1fr;}}
+.cap .ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;margin-bottom:16px;
+  background:var(--rose-soft);border:1px solid rgba(255,92,156,.2);}
+.cap .ic svg{width:22px;height:22px;color:var(--rose-deep);}
+.cap h3{font-size:19px;margin-bottom:8px;}
+.cap p{color:var(--cocoa-2);font-size:14.5px;}
+.cap.feat .bezel-core{background:linear-gradient(135deg,#fff,var(--rose-wash));}
+.cap.feat h3{font-size:24px;}
+
+/* ---- bénéfices ---- */
+.benef{display:grid;grid-template-columns:1.05fr .95fr;gap:54px;align-items:center;}
+@media(max-width:880px){.benef{grid-template-columns:1fr;gap:40px;}}
+.benef h2{font-size:clamp(28px,4vw,46px);font-weight:800;margin:18px 0 30px;}
+.benef ul{list-style:none;display:flex;flex-direction:column;gap:22px;}
+.benef li{display:flex;gap:17px;}
+.benef li .bx{flex:none;width:42px;height:42px;border-radius:13px;background:var(--paper);border:1px solid var(--line);
+  display:grid;place-items:center;box-shadow:var(--shadow-sm);}
+.benef li .bx svg{width:19px;height:19px;color:var(--rose-deep);}
+.benef li h4{font-family:var(--display);font-size:18px;color:var(--cocoa);margin-bottom:3px;}
+.benef li p{color:var(--cocoa-2);font-size:15px;}
+.stats .bezel-core{padding:38px;}
+.stat{padding:18px 0;border-bottom:1px solid var(--line-2);}
+.stat:last-child{border:none;}
+.stat .big{font-family:var(--display);font-weight:800;font-size:48px;line-height:1;color:var(--rose-deep);}
+.stat .lbl{color:var(--mocha);font-size:14px;margin-top:7px;}
+
+/* ---- démo ---- */
+.demo .bezel{background:linear-gradient(135deg,var(--rose-soft),var(--cream-2));}
+.demo .bezel-core{padding:56px;text-align:center;background:linear-gradient(180deg,#fff,var(--paper-warm));position:relative;overflow:hidden;}
+.demo h2{font-size:clamp(28px,4vw,46px);font-weight:800;margin-top:14px;}
+.demo p{color:var(--cocoa-2);font-size:18px;margin:14px auto 28px;max-width:50ch;}
+.suggests{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;}
+.sug{font-family:var(--body);font-size:14.5px;font-weight:500;cursor:pointer;border-radius:999px;padding:12px 19px;
+  background:var(--paper);border:1px solid var(--line);color:var(--cocoa);box-shadow:var(--shadow-sm);
+  transition:transform .4s var(--ease),background .3s,border-color .3s;display:inline-flex;gap:9px;align-items:center;}
+.sug:hover{transform:translateY(-3px);border-color:var(--rose);background:var(--rose-wash);}
+.sug .e{font-size:15px;}
+
+/* ---- FAQ ---- */
+.faq{max-width:800px;display:flex;flex-direction:column;gap:13px;}
+.qa{background:var(--paper);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:var(--shadow-sm);}
+.qa summary{list-style:none;cursor:pointer;padding:21px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px;
+  font-family:var(--display);font-weight:600;font-size:17px;color:var(--cocoa);}
+.qa summary::-webkit-details-marker{display:none;}
+.qa summary .pl{flex:none;width:27px;height:27px;border-radius:9px;background:var(--rose-soft);display:grid;place-items:center;
+  color:var(--rose-deep);transition:transform .4s var(--ease);font-size:18px;}
+.qa[open] summary .pl{transform:rotate(45deg);}
+.qa .ans{padding:0 24px 22px;color:var(--cocoa-2);font-size:15.5px;}
+
+/* ---- footer ---- */
+footer{padding:64px 0 50px;border-top:1px solid var(--line);margin-top:30px;}
+.foot{display:flex;justify-content:space-between;gap:26px;flex-wrap:wrap;align-items:flex-start;}
+.foot .muted{color:var(--mocha);font-size:14px;max-width:34ch;margin-top:10px;}
+.foot-links{display:flex;gap:24px;flex-wrap:wrap;}
+.foot-links a{color:var(--cocoa-2);font-size:14.5px;}
+.foot-links a:hover{color:var(--rose-deep);}
+.legal{margin-top:26px;font-size:12.5px;color:var(--mocha);}
+
+/* ---- reveal ---- */
+.reveal{opacity:0;transform:translateY(34px);filter:blur(7px);transition:opacity .8s var(--ease),transform .8s var(--ease),filter .8s var(--ease);}
+.reveal.in{opacity:1;transform:none;filter:none;}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="grain"></div>
+
+<!-- NAV -->
+<nav><div class="navbar">
+  <div class="logo"><span class="mark">P</span>Persona</div>
+  <div class="navlinks">
+    <a href="#concept">Concept</a><a href="#how">Comment ça marche</a><a href="#features">Fonctionnalités</a><a href="#faq">FAQ</a>
+  </div>
+  <button class="btn btn-primary" data-open-chat>Parler à Persona<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
+</div></nav>
+
+<!-- HERO -->
+<header class="hero"><div class="wrap hero-grid">
+  <div>
+    <span class="eyebrow reveal"><span class="d"></span>Newsletter d'actu · pilotée par chat</span>
+    <h1 class="reveal">Ton actu,<br><span class="in-rose">servie sur mesure.</span></h1>
+    <p class="sub reveal">Persona te prépare chaque jour une newsletter d'actualités à ton goût : <b>tes sujets</b>, <b>ton horaire</b>, <b>ton style</b>. Tout se règle en discutant — zéro app, zéro formulaire.</p>
+    <div class="cta reveal">
+      <button class="btn btn-primary" data-open-chat>Commencer gratuitement<span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
+      <a href="#how" class="btn btn-ghost">Voir comment ça marche</a>
+    </div>
+    <div class="trust reveal">
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 6 9 17l-5-5"/></svg>Connexion sécurisée par email</span>
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 6 9 17l-5-5"/></svg>Désabonnement en un mot</span>
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 6 9 17l-5-5"/></svg>Conçu pour le RGPD</span>
+    </div>
+  </div>
+  <div class="mock reveal">
+    <div class="mail bezel"><div class="bezel-core">
+      <div class="mail-head"><div class="t">🗞️ Ton actu Persona</div><div class="d">Vendredi 6 juin — 3 sujets à la une</div></div>
+      <div class="mail-body">
+        <div class="mail-item"><div class="h">1. L'IA générative bat un nouveau record</div><div class="s">technologie · résumé en 1 phrase, ton décontracté</div></div>
+        <div class="mail-item"><div class="h">2. Mercato : le transfert qui agite le foot</div><div class="s">football · l'essentiel, rien de plus</div></div>
+        <div class="mail-item"><div class="h">3. Ce que la BCE prépare pour cet été</div><div class="s">économie · pourquoi ça te concerne</div></div>
+      </div>
+    </div></div>
+    <div class="chip"><div class="av">🤖</div><div class="tx"><b>Persona :</b> 3 articles, ton décontracté ?<br>C'est noté 👌</div></div>
+  </div>
+</div></header>
+
+<!-- VALEURS -->
+<section style="padding:18px 0 70px"><div class="wrap values">
+  <div class="value reveal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2 4 6v6c0 5 3.5 8 8 10 4.5-2 8-5 8-10V6Z"/></svg>Données minimisées</div>
+  <div class="value reveal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Livrée à ton heure</div>
+  <div class="value reveal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 4h16v12H5.2L4 17.2Z"/></svg>100% par chat</div>
+  <div class="value reveal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m12 3 2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5Z"/></svg>Résumés par IA frugale</div>
+</div></section>
+
+<!-- CONCEPT -->
+<section id="concept" style="padding-top:30px"><div class="wrap concept">
+  <div class="bezel reveal"><div class="bezel-core">
+    <span class="eyebrow"><span class="d"></span>C'est quoi Persona ?</span>
+    <h2>L'actu qui s'adapte <span class="in-rose">à toi</span>, pas l'inverse.</h2>
+    <p>Fini de scroller dix sites pour trouver ce qui t'intéresse. Tu dis à Persona ce que tu veux suivre, comment et quand — il fait le tri dans des dizaines de sources, résume l'essentiel avec une IA, et t'envoie une newsletter soignée dans ta boîte mail. Le tout en discutant, comme avec un pote bien informé.</p>
+  </div></div>
+</div></section>
+
+<!-- HOW -->
+<section id="how"><div class="wrap">
+  <div class="head reveal"><span class="eyebrow"><span class="d"></span>3 étapes · 2 minutes</span><h2>Comment ça marche</h2><p>Pas de tableau de bord compliqué. Tu parles, Persona s'occupe du reste.</p></div>
+  <div class="steps">
+    <div class="step reveal"><div class="bezel"><div class="bezel-core"><div class="n">01</div><h3>Connecte-toi</h3><p>Donne ton email, reçois un code à 6 chiffres, et te voilà identifié en toute sécurité. Aucun mot de passe à retenir.</p></div></div></div>
+    <div class="step reveal"><div class="bezel"><div class="bezel-core"><div class="n">02</div><h3>Dis tes envies</h3><p>Tes sujets, le nombre d'articles, le ton, le format et l'heure de réception. Tu changes d'avis quand tu veux.</p></div></div></div>
+    <div class="step reveal"><div class="bezel"><div class="bezel-core"><div class="n">03</div><h3>Reçois &amp; profite</h3><p>Chaque jour à ton heure, ta newsletter arrive — triée, résumée, à ton goût. Tu peux même en demander une tout de suite.</p></div></div></div>
+  </div>
+</div></section>
+
+<!-- FEATURES / bento -->
+<section id="features"><div class="wrap">
+  <div class="head reveal"><span class="eyebrow"><span class="d"></span>Ce que tu peux faire</span><h2>Tu gardes le contrôle, sur tout.</h2><p>Chaque réglage se fait en une phrase dans le chat. Voici ce que Persona sait faire pour toi.</p></div>
+  <div class="bento">
+    <div class="cap feat b-wide reveal"><div class="bezel"><div class="bezel-core">
+      <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 6h16M4 12h10M4 18h7"/></svg></div>
+      <h3>Choisir tes sujets</h3><p>« Suis la tech, le foot et l'économie. » Persona ne ramène que ce qui te parle, trié parmi des dizaines de sources fiables.</p></div></div></div>
+    <div class="cap b-reg reveal"><div class="bezel"><div class="bezel-core"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><h3>Régler ton heure</h3><p>« Envoie à 7h. » Au réveil, ou au moment qui t'arrange.</p></div></div></div>
+    <div class="cap b-reg reveal"><div class="bezel"><div class="bezel-core"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 19V5m6 14V9m6 10V13"/></svg></div><h3>Doser le volume</h3><p>« Mets 3 articles. » De 1 à 10 titres, tu choisis.</p></div></div></div>
+    <div class="cap b-reg reveal"><div class="bezel"><div class="bezel-core"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 7V5h16v2M9 19h6M12 5v14"/></svg></div><h3>Ton &amp; format</h3><p>« Décontracté, phrases courtes, avec emojis. »</p></div></div></div>
+    <div class="cap b-full reveal"><div class="bezel"><div class="bezel-core" style="display:flex;gap:22px;align-items:center;flex-wrap:wrap">
+      <div class="ic" style="margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></div>
+      <div style="flex:1;min-width:240px"><h3>Un aperçu immédiat, et un départ libre</h3><p style="margin-top:6px">« Envoie-moi une newsletter tout de suite » pour tester sans attendre. Et un simple « désabonne-moi » suffit pour partir — tu reviens d'un « réabonne-moi ».</p></div>
+    </div></div></div>
+  </div>
+</div></section>
+
+<!-- BENEFITS -->
+<section><div class="wrap benef">
+  <div class="reveal">
+    <span class="eyebrow"><span class="d"></span>Pourquoi ça change ta routine</span>
+    <h2>Moins de bruit.<br>Plus de <span class="in-rose">ce qui compte</span>.</h2>
+    <ul>
+      <li><div class="bx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div><h4>Tu gagnes du temps</h4><p>2 minutes le matin remplacent 20 minutes de scroll éparpillé.</p></div></li>
+      <li><div class="bx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 12h4l3 8 4-16 3 8h4"/></svg></div><div><h4>Fini le doomscrolling</h4><p>Plus besoin d'ouvrir dix apps : l'info vient à toi, filtrée et résumée.</p></div></li>
+      <li><div class="bx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M12 2v20M2 12h20"/></svg></div><div><h4>C'est vraiment à toi</h4><p>Tes sujets, ton ton, ton rythme : deux personnes n'ont jamais la même newsletter.</p></div></li>
+    </ul>
+  </div>
+  <div class="stats reveal"><div class="bezel"><div class="bezel-core">
+    <div class="stat"><div class="big">2 min</div><div class="lbl">pour t'informer le matin, sans effort</div></div>
+    <div class="stat"><div class="big">1 → 10</div><div class="lbl">articles par envoi — tu choisis</div></div>
+    <div class="stat"><div class="big">100 %</div><div class="lbl">par chat — rien à installer</div></div>
+  </div></div></div>
+</div></section>
+
+<!-- DEMO -->
+<section><div class="wrap demo">
+  <div class="bezel reveal"><div class="bezel-core">
+    <span class="eyebrow"><span class="d"></span>Essaie maintenant</span>
+    <h2>Discute avec Persona</h2>
+    <p>Clique sur une idée pour ouvrir le chat. Persona t'explique tout et te configure en direct — promis, il est sympa. 😄</p>
+    <div class="suggests">
+      <button class="sug" data-open-chat><span class="e">💡</span> C'est quoi Persona ?</button>
+      <button class="sug" data-open-chat><span class="e">🔑</span> Connecte-moi</button>
+      <button class="sug" data-open-chat><span class="e">🎯</span> Choisir mes sujets</button>
+      <button class="sug" data-open-chat><span class="e">📨</span> Un aperçu maintenant</button>
+    </div>
+  </div></div>
+</div></section>
+
+<!-- FAQ -->
+<section id="faq"><div class="wrap">
+  <div class="head reveal"><span class="eyebrow"><span class="d"></span>On répond</span><h2>Questions fréquentes</h2></div>
+  <div class="faq">
+    <details class="qa reveal"><summary>C'est payant ?<span class="pl">+</span></summary><div class="ans">Tu t'inscris avec ton email et tu reçois ta newsletter. Aucune carte bancaire n'est demandée pour commencer.</div></details>
+    <details class="qa reveal"><summary>Comment je me connecte ?<span class="pl">+</span></summary><div class="ans">Tu donnes ton email dans le chat, tu reçois un code à 6 chiffres par mail, et tu le saisis. Pas de mot de passe à créer ni à retenir.</div></details>
+    <details class="qa reveal"><summary>Que deviennent mes données ?<span class="pl">+</span></summary><div class="ans">On ne collecte que le nécessaire : ton email et tes préférences, uniquement pour t'envoyer ta newsletter. Le code de connexion est haché, jamais stocké en clair, et ton consentement est horodaté. Tu peux tout consulter et te désabonner à tout moment.</div></details>
+    <details class="qa reveal"><summary>Je peux changer mes réglages plus tard ?<span class="pl">+</span></summary><div class="ans">Bien sûr. Dis « change mes sujets », « envoie à 8h » ou « mets 5 articles, ton pro » : Persona met à jour ce que tu demandes et garde le reste intact.</div></details>
+    <details class="qa reveal"><summary>Comment je me désabonne ?<span class="pl">+</span></summary><div class="ans">Écris « désabonne-moi » dans le chat (ou via le pied de page de l'email). Les envois s'arrêtent aussitôt. Tu reviens quand tu veux avec « réabonne-moi ».</div></details>
+  </div>
+</div></section>
+
+<!-- FOOTER -->
+<footer><div class="wrap">
+  <div class="foot">
+    <div>
+      <div class="logo"><span class="mark">P</span>Persona</div>
+      <div class="muted">Ton actu, sur mesure. Propulsé par n8n &amp; une IA frugale.</div>
+    </div>
+    <div class="foot-links">
+      <a href="#concept">Concept</a><a href="#how">Comment ça marche</a><a href="#features">Fonctionnalités</a><a href="#faq">FAQ</a><a href="#" data-open-chat>Parler à Persona</a>
+    </div>
+  </div>
+  <div class="legal">© 2026 Persona — Projet G-AIA-410. Conçu dans le respect du RGPD : consentement, minimisation des données, droit d'accès et de désabonnement.</div>
+</div></footer>
+
+<!-- WIDGET CHAT n8n -->
+<script type="module">
+  import { createChat } from 'https://cdn.jsdelivr.net/npm/@n8n/chat/dist/chat.bundle.es.js';
+  const PERSONA_WEBHOOK = 'https://n8n-production-be53.up.railway.app/webhook/f0aeb9c7-c5de-4011-8087-f1a50cbc0f6c/chat';
+  createChat({
+    webhookUrl: PERSONA_WEBHOOK, mode:'window', showWelcomeScreen:false, loadPreviousSession:true,
+    initialMessages:["Salut, moi c'est Persona 👋","Je te prépare une newsletter d'actu 100 % à ton goût. Donne-moi ton email pour démarrer, ou demande-moi « c'est quoi Persona ? » 😉"],
+    i18n:{en:{title:'Persona 🗞️',subtitle:"Ton actu, sur mesure.",footer:'',getStarted:'Nouvelle conversation',inputPlaceholder:'Écris ton message…',closeButtonTooltip:'Fermer'}}
+  });
+  function openChat(){const t=document.querySelector('.chat-window-toggle, #n8n-chat .chat-window-toggle');const w=document.querySelector('.chat-window-wrapper, .chat-window');if(w&&getComputedStyle(w).display!=='none')return;if(t)t.click();}
+  document.querySelectorAll('[data-open-chat]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();setTimeout(openChat,50);}));
+</script>
+<script>
+  const io=new IntersectionObserver((es)=>{es.forEach((en,i)=>{if(en.isIntersecting){setTimeout(()=>en.target.classList.add('in'),(i%6)*80);io.unobserve(en.target);}});},{threshold:.12});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+</script>
+</body>
+</html>
